@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fandom Lookup</title>
+<style>
+  @font-face { font-family: 'Bai Jamjuree'; font-weight: 500; src: url(fonts/BaiJamjuree-500.woff2) format('woff2'); }
+  @font-face { font-family: 'Bai Jamjuree'; font-weight: 700; src: url(fonts/BaiJamjuree-700.woff2) format('woff2'); }
+  @font-face { font-family: 'Inter'; font-weight: 100 900; src: url(fonts/Inter-latin.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+  @font-face { font-family: 'Inter'; font-weight: 100 900; src: url(fonts/Inter-latin-ext.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1EFF, U+2C60-2C7F, U+A720-A7FF; }
+
+  :root {
+    --red: #fa005a;
+    --red-dark: #a80842;
+    --red-light: #ffdbe8;
+    --yellow: #ffc500;
+    --purple: #520044;
+    --purple-dark: #411339;
+    --charcoal: #211e1e;
+    --bg: #ffffff;
+    --field: #f6f3f5;
+    --line: #e7e7e7;
+    --text: #411339;
+    --muted: #5f5f5f;
+    --accent: #a80842;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --red: #ff2473;
+      --bg: #211e1e;
+      --field: #2d2929;
+      --line: #3a3535;
+      --text: #ffffff;
+      --muted: #a8a8a8;
+      --accent: #fcefd8;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 340px;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 Inter, -apple-system, sans-serif;
+  }
+  [hidden] { display: none !important; }
+  .label {
+    font: 500 11px/1 'Bai Jamjuree', sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--purple-dark);
+    color: #fff;
+    overflow: hidden;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    right: -10px;
+    top: -10px;
+    width: 120px;
+    height: 80px;
+    background: radial-gradient(circle, var(--red) 1.6px, transparent 2px) 0 0 / 9px 9px;
+    -webkit-mask-image: radial-gradient(circle at 100% 0, #000 10%, transparent 70%);
+    mask-image: radial-gradient(circle at 100% 0, #000 10%, transparent 70%);
+  }
+  header img { width: 20px; height: 28px; }
+  header h1 { font: 700 20px/1 'Bai Jamjuree', sans-serif; letter-spacing: -.01em; }
+  header h1 span { color: #fcefd8; }
+
+  main { padding: 14px 16px 16px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    font: 700 19px/1 'Bai Jamjuree', sans-serif;
+    text-decoration: none;
+    transition: transform .08s, filter .15s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:disabled { opacity: .35; cursor: default; transform: none; filter: none; }
+  .red { background: var(--red); color: #fff; }
+  .yellow { background: var(--yellow); color: var(--charcoal); }
+  #paste { width: 100%; height: 46px; }
+  #paste svg { width: 18px; height: 18px; }
+
+  #q {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: var(--field);
+    color: var(--text);
+    font: inherit;
+    outline: none;
+  }
+  #q:focus { border-color: var(--red); }
+  #q::placeholder { color: var(--muted); }
+  #q.shake { animation: shake .3s; border-color: var(--red); }
+  @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+  .tabs { display: flex; border-top: 1.5px solid var(--line); background: var(--field); }
+  .tabs button {
+    position: relative;
+    flex: 1;
+    padding: 14px 0 13px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tabs button::before {
+    content: '';
+    position: absolute;
+    left: 25%;
+    right: 25%;
+    top: -1.5px;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+  }
+  .tabs button[aria-selected="true"] { color: var(--text); }
+  .tabs button[aria-selected="true"]::before { background: var(--red); }
+  .tabs button:not(:disabled):hover { color: var(--text); }
+  .tabs button:disabled { opacity: .4; cursor: default; }
+
+  .panel { margin-top: 14px; min-height: 150px; }
+  .empty { padding: 26px 8px; text-align: center; color: var(--muted); }
+  .empty b { display: block; margin-bottom: 4px; font: 700 19px/1.2 'Bai Jamjuree', sans-serif; color: var(--accent); }
+
+  .field + .field { margin-top: 10px; }
+  .field .label { display: block; margin-bottom: 5px; color: var(--muted); text-transform: none; letter-spacing: .02em; font: 500 12px/1 ui-monospace, Menlo, monospace; }
+  .field .box { display: flex; gap: 6px; }
+  .field input, .field textarea {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font: 600 15px/1.2 Inter, sans-serif;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--red); }
+  .field textarea { resize: none; font-size: 14px; line-height: 1.35; word-break: break-all; }
+  .stack { display: grid; gap: 6px; }
+  .stack .icon { height: 36px; }
+  .icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .icon:hover { border-color: var(--red); color: var(--red); }
+  .icon svg { width: 16px; height: 16px; }
+  .icon.done { background: var(--red); border-color: var(--red); color: #fff; }
+
+  .caption { margin-top: 10px; color: var(--muted); font-size: 12px; }
+  .note { padding: 20px 0; text-align: center; color: var(--muted); font-size: 12px; }
+  .lazy { max-height: 380px; overflow-y: auto; }
+  .lazy .error { margin-top: 0; }
+  .group + .group { margin-top: 14px; padding-top: 12px; border-top: 1.5px dashed var(--line); }
+  .group > .label { display: block; margin-bottom: 8px; color: var(--accent); }
+  .lazy dl { display: grid; grid-template-columns: 84px 1fr; gap: 7px 10px; align-items: baseline; }
+  .lazy dt { color: var(--muted); font: 500 12px/1.3 ui-monospace, Menlo, monospace; }
+  .lazy dd { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+  .label.section { display: block; margin-bottom: 8px; color: var(--accent); }
+  .people { display: grid; gap: 6px; padding: 0; list-style: none; }
+  .people li { display: flex; gap: 6px; }
+  .person {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 6px 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .person:hover { border-color: var(--red); }
+  .person i {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--purple);
+    color: #fcefd8;
+    font: 700 14px/1 'Bai Jamjuree', sans-serif;
+    font-style: normal;
+  }
+  .people li:nth-child(3n+2) .person i { background: var(--red); color: #fff; }
+  .people li:nth-child(3n) .person i { background: var(--yellow); color: var(--charcoal); }
+  .person span { display: grid; min-width: 0; }
+  .person b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .person small { color: var(--muted); font-size: 11px; }
+  .people .icon { color: var(--text); }
+  .tag { padding: 2px 8px; border-radius: 999px; background: var(--field); font-size: 12px; font-weight: 500; }
+
+  .more { margin-top: 16px !important; padding-top: 14px; border-top: 1.5px dashed var(--line); }
+  .chips { display: flex; gap: 4px; margin-bottom: 6px; }
+  .chips button {
+    padding: 3px 8px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font: 500 11px/1.2 ui-monospace, Menlo, monospace;
+    cursor: pointer;
+  }
+  .chips button:hover { border-color: var(--red); color: var(--text); }
+  .chips button[aria-checked="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+  .more input { font-weight: 500; font-size: 14px; }
+  .error { margin-top: 10px; color: var(--accent); font-weight: 600; }
+
+  .specials { display: grid; gap: 8px; }
+  .specials a { height: 46px; justify-content: space-between; padding: 0 18px; }
+  .specials a small { font: 500 13px/1 Inter, sans-serif; opacity: .7; }
+  .specials a svg { width: 18px; height: 18px; }
+  .specials .caption { margin: 2px 0 0; text-align: center; }
+
+
+  #toast {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 60px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--red-dark);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(33, 30, 30, .3);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity .18s, transform .18s;
+  }
+  #toast.show { opacity: 1; transform: none; }
+  #toast b { display: block; font: 700 19px/1.2 'Bai Jamjuree', sans-serif; }
+</style>
+</head>
+<body>
+  <header>
+    <img src="icons/logo.svg" alt="">
+    <h1>Fandom <span>Lookup</span></h1>
+  </header>
+
+  <main>
+    <button id="paste" class="btn red">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>
+      Paste
+    </button>
+    <input id="q" placeholder="Article link, wiki_id, or both IDs" autocomplete="off" spellcheck="false" autofocus>
+
+    <section class="panel" data-panel="ids">
+      <div id="empty" class="empty"></div>
+      <div id="result" hidden>
+        <div class="field" data-key="url"><span class="label">url</span><div class="box"><textarea readonly rows="3"></textarea><div class="stack"><button class="icon" data-copy title="Copy"></button><button class="icon" data-open title="Open in new tab"></button></div></div></div>
+        <div class="field" data-key="wikiId"><span class="label">wiki_id</span><div class="box"><input readonly><button class="icon" data-copy title="Copy"></button></div></div>
+        <div class="field" data-key="articleId"><span class="label">article_id</span><div class="box"><input readonly><button class="icon" data-copy title="Copy"></button></div></div>
+        <div class="field more" id="more">
+          <div class="chips" role="radiogroup">
+            <button role="radio" data-key="title">title</button>
+            <button role="radio" data-key="dbname">dbname</button>
+            <button role="radio" data-key="name">wiki</button>
+            <button role="radio" data-key="sql">sql</button>
+            <button role="radio" data-key="excel">excel</button>
+          </div>
+          <div class="box"><input readonly><button class="icon" data-copy title="Copy"></button></div>
+        </div>
+      </div>
+      <p id="error" class="error" hidden></p>
+    </section>
+
+    <section class="panel specials" data-panel="specials" hidden>
+      <a class="btn yellow" target="_blank" data-special="Analytics"><span><small>Special:</small>Analytics</span></a>
+      <a class="btn yellow" target="_blank" data-special="WikiConfig"><span><small>Special:</small>WikiConfig</span></a>
+      <a class="btn yellow" target="_blank" data-special="NamespaceInfo"><span><small>Special:</small>NamespaceInfo</span></a>
+    </section>
+    <section class="panel lazy" data-panel="taxonomy" hidden></section>
+    <section class="panel lazy" data-panel="contact" hidden></section>
+  </main>
+
+  <footer class="tabs" role="tablist">
+    <button role="tab" class="label" data-tab="ids" aria-selected="true">IDs</button>
+    <button role="tab" class="label" data-tab="specials" disabled>Special</button>
+    <button role="tab" class="label" data-tab="taxonomy" disabled>Taxonomy</button>
+    <button role="tab" class="label" data-tab="contact" disabled>Contact</button>
+  </footer>
+
+  <div id="toast" role="alert"><b>Can't read that.</b>Paste a fandom.com link, or one or two numbers.</div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

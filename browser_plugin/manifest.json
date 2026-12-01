@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Fandom Lookup",
+  "version": "1.0.0",
+  "description": "Translate a Fandom article URL to wiki_id and article_id, and back.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Fandom Lookup"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+F" }
+    }
+  },
+  "permissions": ["clipboardRead", "clipboardWrite"],
+  "host_permissions": ["https://*.fandom.com/*"]
+}
